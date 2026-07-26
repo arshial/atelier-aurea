@@ -1,0 +1,310 @@
+<main class="admin-shell">
+  <section class="login-panel" *ngIf="!loggedIn">
+    <a routerLink="/" class="back-link">Public site</a>
+    <form (ngSubmit)="login()" class="login-card">
+      <p class="eyebrow">Admin</p>
+      <h1>Atelier content studio</h1>
+      <label>
+        Username
+        <input name="username" [(ngModel)]="credentials.username" required autocomplete="username">
+      </label>
+      <label>
+        Password
+        <input name="password" [(ngModel)]="credentials.password" required type="password" autocomplete="current-password">
+      </label>
+      <button type="submit">Accedi</button>
+      <p class="error" *ngIf="loginError">Credenziali non valide.</p>
+    </form>
+  </section>
+
+  <section class="site-editor" *ngIf="loggedIn">
+    <header class="site-nav">
+      <a class="brand" routerLink="/">
+        <span class="brand-mark">AA</span>
+        <span>{{ settings?.atelierName || 'Atelier Aurea' }}</span>
+      </a>
+
+      <nav aria-label="Admin sections">
+        <a href="#admin-hero">Hero</a>
+        <a href="#admin-services">Servizi</a>
+        <a href="#admin-gallery">Galleria</a>
+        <a href="#admin-contact">Contatti</a>
+        <a href="#admin-inquiries">Richieste</a>
+      </nav>
+
+      <div class="admin-top-actions">
+        <button type="button" class="icon-button" (click)="logout()" aria-label="Logout" title="Logout">×</button>
+      </div>
+    </header>
+
+    <div class="admin-toast-layer" aria-live="polite" aria-atomic="true">
+      <div
+        *ngFor="let toast of statusToasts; trackBy: trackToast"
+        class="admin-toast"
+        role="status"
+        [style.--toast-duration]="toastDurationMs + 'ms'">
+        <span>{{ toast.message }}</span>
+        <span class="admin-toast-bar" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <section
+      class="hero admin-hero"
+      id="admin-hero"
+      [style.background-image]="'linear-gradient(90deg, rgba(5, 8, 7, 0.78) 0%, rgba(5, 8, 7, 0.52) 48%, rgba(5, 8, 7, 0.18) 100%), linear-gradient(0deg, rgba(5, 8, 7, 0.72) 0%, transparent 44%), url(' + slidePreviewImage(heroPreviewSlide) + ')'">
+      <div class="hero-copy" *ngIf="selectedSlide as slide">
+        <div class="hero-kicker">
+          <input
+            class="editable-text editable-eyebrow"
+            [(ngModel)]="slide.eyebrow"
+            aria-label="Eyebrow hero"
+            placeholder="Atelier privato">
+          <span>Vetrina sartoriale</span>
+        </div>
+        <textarea
+          class="editable-text hero-title-editor"
+          [(ngModel)]="slide.title"
+          aria-label="Titolo hero"
+          placeholder="Titolo hero"
+          rows="2"></textarea>
+        <textarea
+          class="editable-text hero-body-editor"
+          [(ngModel)]="slide.body"
+          aria-label="Testo hero"
+          placeholder="Scrivi il testo della slide e lo vedrai cambiare qui."
+          rows="3"></textarea>
+        <div class="hero-actions">
+          <button type="button" class="primary-action" (click)="saveSlide(slide)">Salva slide</button>
+          <button type="button" class="ghost-action danger-text" (click)="deleteSlide(slide)">Elimina</button>
+        </div>
+      </div>
+
+      <div class="hero-media-tools" *ngIf="selectedSlide as slide">
+        <label class="media-url">Image URL <input [(ngModel)]="slide.imageUrl"></label>
+        <label class="upload-box glass-upload">
+          <span>Scegli file dal telefono</span>
+          <small>Immagine hero · max 20 MB</small>
+          <input type="file" accept="image/*" (change)="uploadSlideImage($event, slide)">
+        </label>
+        <div class="form-grid small-grid">
+          <label>CTA <input [(ngModel)]="slide.ctaLabel"></label>
+          <label>Link <input [(ngModel)]="slide.ctaUrl"></label>
+          <label>Ordine <input type="number" [(ngModel)]="slide.sortOrder"></label>
+          <label class="check"><input type="checkbox" [(ngModel)]="slide.active"> Attiva</label>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="hero-caption">
+          <span>Atelier</span>
+          <strong>{{ settings?.address || 'Indirizzo atelier' }}</strong>
+        </div>
+        <div class="slider-controls" aria-label="Hero slider">
+          <div class="dots">
+            <button
+              *ngFor="let slide of slides; let index = index"
+              type="button"
+              [class.active]="index === slideIndex"
+              (click)="selectSlide(index)"
+              [attr.aria-label]="'Modifica slide ' + (index + 1)"
+              [style.--progress]="index === slideIndex ? '100%' : '0%'">
+            </button>
+          </div>
+          <button
+            type="button"
+            class="plus-button light"
+            [class.active]="showNewSlide"
+            (click)="showNewSlide = !showNewSlide"
+            aria-label="Aggiungi slide"
+            title="Aggiungi slide">+</button>
+        </div>
+      </div>
+
+      <form class="site-edit-panel new-panel" *ngIf="showNewSlide" (ngSubmit)="addSlide()">
+        <p class="eyebrow">Nuova slide</p>
+        <label>Eyebrow <input name="newSlideEyebrow" [(ngModel)]="newSlide.eyebrow"></label>
+        <label>Titolo <input name="newSlideTitle" [(ngModel)]="newSlide.title" required></label>
+        <label>Testo <textarea name="newSlideBody" rows="3" [(ngModel)]="newSlide.body" required></textarea></label>
+        <label>Image URL <input name="newSlideImage" [(ngModel)]="newSlide.imageUrl" required></label>
+        <label class="upload-box">
+          <span>Scegli file dal telefono</span>
+          <small>Immagine hero · max 20 MB</small>
+          <input type="file" accept="image/*" (change)="uploadSlideImage($event)">
+        </label>
+        <div class="actions">
+          <button type="submit" class="primary">Aggiungi</button>
+          <button type="button" (click)="showNewSlide = false">Chiudi</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="section-pad services" id="admin-services">
+      <div class="section-heading service-heading">
+        <div>
+          <p class="eyebrow">Servizi</p>
+          <h2>Interventi sartoriali che si muovono intorno al capo.</h2>
+        </div>
+        <button
+          type="button"
+          class="plus-button"
+          [class.active]="showNewService"
+          (click)="showNewService = !showNewService"
+          aria-label="Aggiungi servizio"
+          title="Aggiungi servizio">+</button>
+      </div>
+
+      <form class="site-edit-panel inline-panel" *ngIf="showNewService" (ngSubmit)="addService()">
+        <p class="eyebrow">Nuovo servizio</p>
+        <div class="form-grid">
+          <label>Nome <input name="newServiceName" [(ngModel)]="newService.name" required></label>
+          <label>Ordine <input name="newServiceOrder" type="number" [(ngModel)]="newService.sortOrder"></label>
+          <label class="wide">Descrizione <textarea name="newServiceDescription" rows="3" [(ngModel)]="newService.description" required></textarea></label>
+          <label class="check"><input name="newServiceActive" type="checkbox" [(ngModel)]="newService.active"> Attivo</label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary">Aggiungi servizio</button>
+          <button type="button" (click)="showNewService = false">Chiudi</button>
+        </div>
+      </form>
+
+      <div class="service-grid">
+        <article
+          *ngFor="let service of services; let index = index"
+          class="service-card"
+          [style.--i]="index">
+          <span class="service-count">{{ index + 1 < 10 ? '0' + (index + 1) : index + 1 }}</span>
+          <label>Nome <input [(ngModel)]="service.name"></label>
+          <label>Descrizione <textarea rows="4" [(ngModel)]="service.description"></textarea></label>
+          <div class="form-grid small-grid">
+            <label>Ordine <input type="number" [(ngModel)]="service.sortOrder"></label>
+            <label class="check"><input type="checkbox" [(ngModel)]="service.active"> Attivo</label>
+          </div>
+          <div class="actions">
+            <button type="button" class="primary" (click)="saveService(service)">Salva</button>
+            <button type="button" class="danger" (click)="deleteService(service)">Elimina</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="gallery section-pad" id="admin-gallery">
+      <div class="section-heading gallery-heading">
+        <div>
+          <p class="eyebrow">Galleria</p>
+          <h2>Archivio visivo di prove, tessuti e capi finiti.</h2>
+        </div>
+        <div class="gallery-actions">
+          <button
+            type="button"
+            class="plus-button"
+            [class.active]="showNewGroup"
+            (click)="showNewGroup = !showNewGroup"
+            aria-label="Aggiungi gruppo"
+            title="Aggiungi gruppo">+</button>
+        </div>
+      </div>
+
+      <form class="site-edit-panel inline-panel" *ngIf="showNewGroup" (ngSubmit)="addGroup()">
+        <p class="eyebrow">Nuovo gruppo</p>
+        <div class="form-grid">
+          <label>Titolo gruppo <input name="newGroupTitle" [(ngModel)]="newGroup.title" required></label>
+          <label>Ordine <input name="newGroupOrder" type="number" [(ngModel)]="newGroup.sortOrder"></label>
+          <label class="wide">Descrizione <textarea name="newGroupDescription" rows="3" [(ngModel)]="newGroup.description" required></textarea></label>
+          <label class="check"><input name="newGroupActive" type="checkbox" [(ngModel)]="newGroup.active"> Attivo</label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary">Crea gruppo</button>
+          <button type="button" (click)="showNewGroup = false">Chiudi</button>
+        </div>
+      </form>
+
+      <div class="gallery-scroll" aria-label="Gruppi galleria">
+        <article
+          *ngFor="let group of galleryGroups; let groupIndex = index"
+          class="gallery-scroll-card admin-gallery-card"
+          [class.active]="selectedGalleryGroupId === group.id"
+          [style.background-image]="'url(' + groupPreviewImage(group) + ')'">
+          <button
+            type="button"
+            class="gallery-card-open"
+            (click)="openGalleryGroup(group)"
+            [attr.aria-label]="'Apri gruppo ' + group.title">
+          </button>
+          <div class="gallery-hero-copy admin-gallery-copy">
+            <span>{{ groupIndex + 1 < 10 ? '0' + (groupIndex + 1) : groupIndex + 1 }}</span>
+            <label class="admin-group-title">
+              Titolo gruppo
+              <input [(ngModel)]="group.title" placeholder="Titolo gruppo">
+            </label>
+            <label class="admin-group-description">
+              Descrizione gruppo
+              <textarea rows="3" [(ngModel)]="group.description" placeholder="Descrizione gruppo galleria."></textarea>
+            </label>
+            <div class="admin-group-meta">
+              <label>Ordine <input type="number" [(ngModel)]="group.sortOrder"></label>
+              <label class="check"><input type="checkbox" [(ngModel)]="group.active"> Attivo</label>
+            </div>
+            <small>{{ groupImageCount(group) }} immagini</small>
+            <div class="gallery-card-actions">
+              <button type="button" class="primary" (click)="saveGroup(group)">Salva</button>
+              <button type="button" (click)="openGalleryGroup(group)">Apri</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <app-gallery-group-viewer
+        *ngIf="selectedGallerySection as section"
+        [section]="section"
+        [adminMode]="true"
+        (closed)="closeGalleryGroup()"
+        (imageFileSelected)="uploadNewGalleryImage($event)"
+        (deleteImageRequested)="deleteImage($event)"
+        (deleteGroupRequested)="deleteGroup($event)">
+      </app-gallery-group-viewer>
+    </section>
+
+    <section class="contact section-pad" id="admin-contact" *ngIf="settings as setting">
+      <div class="contact-copy">
+        <p class="eyebrow">Contatti</p>
+        <h2>{{ setting.atelierName || 'Nome atelier' }}</h2>
+        <p>{{ setting.description || 'Descrizione atelier' }}</p>
+        <a [href]="'mailto:' + setting.email">{{ setting.email || 'email' }}</a>
+        <a [href]="'tel:' + setting.phone">{{ setting.phone || 'telefono' }}</a>
+      </div>
+
+      <div class="contact-form">
+        <label>Nome atelier <input [(ngModel)]="setting.atelierName"></label>
+        <label>Tagline <input [(ngModel)]="setting.tagline"></label>
+        <label>Descrizione <textarea rows="5" [(ngModel)]="setting.description"></textarea></label>
+        <label>Indirizzo <input [(ngModel)]="setting.address"></label>
+        <label>Email <input [(ngModel)]="setting.email"></label>
+        <label>Telefono <input [(ngModel)]="setting.phone"></label>
+        <label>Instagram <input [(ngModel)]="setting.instagramUrl"></label>
+        <button type="button" (click)="saveSettings()">Salva impostazioni</button>
+      </div>
+    </section>
+
+    <section class="section-pad inquiries-section" id="admin-inquiries">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Richieste</p>
+          <h2>Messaggi arrivati dalla vetrina.</h2>
+        </div>
+      </div>
+      <article class="inquiry-card" *ngFor="let inquiry of inquiries">
+        <div>
+          <span>{{ inquiry.status }}</span>
+          <h2>{{ inquiry.name }}</h2>
+          <a [href]="'mailto:' + inquiry.email">{{ inquiry.email }}</a>
+          <p *ngIf="inquiry.phone">{{ inquiry.phone }}</p>
+        </div>
+        <p>{{ inquiry.message }}</p>
+        <div class="actions">
+          <button type="button" class="primary" (click)="updateInquiry(inquiry, 'CONTACTED')">Contattata</button>
+          <button type="button" (click)="updateInquiry(inquiry, 'ARCHIVED')">Archivia</button>
+        </div>
+      </article>
+    </section>
+  </section>
+</main>

@@ -1,0 +1,317 @@
+<div class="site-shell" id="top">
+  <header class="site-nav">
+    <a class="brand" href="#top">
+      <span class="brand-mark">AA</span>
+      <span>{{ home.settings.atelierName }}</span>
+    </a>
+
+    <nav aria-label="Main navigation">
+      <a href="#services">Servizi</a>
+      <a href="#gallery">Galleria</a>
+      <a href="#contact">Contatti</a>
+    </nav>
+  </header>
+
+  <main>
+    <section
+      class="hero"
+      aria-live="polite"
+      [style.--mx]="pointerX + 'px'"
+      [style.--my]="pointerY + 'px'"
+      (pointermove)="trackPointer($event)"
+      (pointerleave)="resetPointer()">
+      <div class="hero-media" aria-hidden="true">
+        <img
+          *ngFor="let item of heroSlides; let index = index"
+          class="hero-bg"
+          [class.active]="index === activeSlide"
+          [src]="item.imageUrl"
+          [alt]="item.title">
+        <div class="hero-overlay"></div>
+      </div>
+
+      <div class="hero-copy">
+        <div class="hero-kicker">
+          <p class="eyebrow">{{ staticHero.eyebrow }}</p>
+          <span>Vetrina sartoriale</span>
+        </div>
+
+        <h1>
+          <span
+            *ngFor="let word of heroTitleWords; let index = index"
+            [style.--i]="index">
+            {{ word }}
+          </span>
+        </h1>
+
+        <p class="hero-text">{{ staticHero.body }}</p>
+
+        <div class="hero-actions">
+          <a class="primary-action" [href]="staticHero.ctaUrl">{{ staticHero.ctaLabel }}</a>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="hero-caption">
+          <span>Atelier</span>
+          <strong>{{ home.settings.address }}</strong>
+        </div>
+        <div class="slider-controls" aria-label="Hero slider">
+          <div class="dots">
+            <button
+              *ngFor="let item of heroSlides; let index = index"
+              type="button"
+              [class.active]="index === activeSlide"
+              (click)="selectSlide(index)"
+              [attr.aria-label]="'Mostra slide ' + (index + 1) + ': ' + item.title"
+              [attr.title]="item.title"
+              [style.--progress]="index === activeSlide ? '100%' : '0%'">
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro section-pad" id="metodo">
+      <div class="intro-copy">
+        <div class="method-kicker">
+          <p class="eyebrow">Metodo</p>
+          <span>Processo sartoriale</span>
+        </div>
+        <h2 class="method-title">
+          <span>Misura il corpo.</span>
+          <span>Disegna la linea.</span>
+          <span>Rifinisce il capo.</span>
+        </h2>
+        <p class="method-lead">
+          Ogni capo nasce da un confronto preciso: postura, abitudini, tessuto e proporzioni.
+          Il risultato e una linea pulita, personale, rifinita senza fretta.
+        </p>
+        <div class="atelier-note" aria-label="Dettagli sartoriali">
+          <span class="note-item">
+            <span class="note-code">mm</span>
+            <span class="note-copy">
+              <strong>Precisione</strong>
+              <small>Misure lette su postura e movimento.</small>
+            </span>
+          </span>
+          <span class="note-item">
+            <span class="note-code">filo</span>
+            <span class="note-copy">
+              <strong>Imbastitura</strong>
+              <small>Linee fissate prima della rifinitura.</small>
+            </span>
+          </span>
+          <span class="note-item">
+            <span class="note-code">fit</span>
+            <span class="note-copy">
+              <strong>Prova</strong>
+              <small>Vestibilita controllata sul corpo.</small>
+            </span>
+          </span>
+        </div>
+      </div>
+
+      <div class="method-board" aria-label="Metodo sartoriale">
+        <div class="pattern-sheet" aria-hidden="true">
+          <span class="pattern-arc arc-one"></span>
+          <span class="pattern-arc arc-two"></span>
+          <span class="pattern-cut cut-one"></span>
+          <span class="pattern-cut cut-two"></span>
+        </div>
+
+        <div class="measuring-tape" aria-hidden="true">
+          <span *ngFor="let tick of tapeTicks"></span>
+        </div>
+
+        <div class="method-steps">
+          <article
+            *ngFor="let step of methodSteps; let index = index"
+            class="method-step"
+            [style.--i]="index">
+            <span>{{ step.number }}</span>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.body }}</p>
+          </article>
+        </div>
+
+        <div class="needle-line" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Atelier highlights">
+      <article class="metric-item">
+        <span class="metric-index">01</span>
+        <strong>3</strong>
+        <span>prove guidate</span>
+      </article>
+      <article class="metric-item">
+        <span class="metric-index">02</span>
+        <strong>40+</strong>
+        <span>tessuti selezionati</span>
+      </article>
+      <article class="metric-item">
+        <span class="metric-index">03</span>
+        <strong>7 gg</strong>
+        <span>per modifiche base</span>
+      </article>
+    </section>
+
+    <section class="section-pad services" id="services">
+      <div class="section-heading service-heading">
+        <div>
+          <p class="eyebrow">Servizi</p>
+          <h2>Interventi sartoriali che si muovono intorno al capo.</h2>
+        </div>
+        <p class="service-intro">
+          Dalla costruzione di un capo nuovo al recupero di un abito importante, ogni intervento viene seguito con metodo, prove mirate e finiture discrete.
+        </p>
+      </div>
+
+      <div class="service-grid">
+        <article
+          *ngFor="let service of home.services; let index = index"
+          class="service-card"
+          [style.--i]="index">
+          <span class="service-count">{{ index + 1 < 10 ? '0' + (index + 1) : index + 1 }}</span>
+          <h3>{{ service.name }}</h3>
+          <p>{{ service.description }}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="gallery section-pad" id="gallery">
+      <div class="section-heading gallery-heading">
+        <div>
+          <p class="eyebrow">Galleria</p>
+          <h2>Archivio visivo di prove, tessuti e capi finiti.</h2>
+        </div>
+        <p>
+          Un archivio di prove, materiali e capi consegnati: immagini ordinate per raccontare la mano dell'atelier, non solo il risultato finale.
+        </p>
+      </div>
+
+      <div class="gallery-scroll" aria-label="Sezioni galleria">
+        <button
+          *ngFor="let section of gallerySections; let sectionIndex = index"
+          type="button"
+          class="gallery-scroll-card"
+          [class.active]="sectionIndex === galleryGroupIndex"
+          (click)="openGalleryGroup(sectionIndex)"
+          [attr.aria-label]="'Apri ' + section.group.title"
+          [attr.aria-expanded]="openedGalleryGroup === sectionIndex"
+          [style.--i]="sectionIndex">
+          <img
+            [src]="galleryCover(section, sectionIndex).imageUrl"
+            [alt]="galleryCover(section, sectionIndex).altText">
+          <div class="gallery-hero-copy">
+            <span>{{ sectionIndex + 1 < 10 ? '0' + (sectionIndex + 1) : sectionIndex + 1 }}</span>
+            <h3>{{ section.group.title }}</h3>
+            <p>{{ section.group.description }}</p>
+            <small>{{ galleryCount(section) }} · apri archivio</small>
+          </div>
+          <span class="gallery-open-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+
+    </section>
+
+    <app-gallery-group-viewer
+      *ngIf="galleryViewerSection as section"
+      [section]="section"
+      (closed)="closeGalleryViewer()">
+    </app-gallery-group-viewer>
+
+    <section class="contact section-pad" id="contact">
+      <div class="contact-copy">
+        <p class="eyebrow">Contatti</p>
+        <h2>Raccontaci il capo che vuoi costruire o recuperare.</h2>
+        <p>
+          Prenota una consulenza privata in atelier: valuteremo obiettivo, vestibilita,
+          tempi e lavorazioni prima di proporti il percorso piu adatto.
+        </p>
+        <div class="contact-details">
+          <span>{{ home.settings.address }}</span>
+          <a [href]="'mailto:' + home.settings.email">{{ home.settings.email }}</a>
+          <a [href]="'tel:' + home.settings.phone">{{ home.settings.phone }}</a>
+        </div>
+      </div>
+
+      <form class="contact-form" #contactForm="ngForm" (ngSubmit)="submitInquiry()">
+        <label>
+          Nome
+          <input name="name" [(ngModel)]="inquiry.name" required autocomplete="name">
+        </label>
+        <label>
+          Email
+          <input name="email" [(ngModel)]="inquiry.email" required type="email" autocomplete="email">
+        </label>
+        <label>
+          Telefono
+          <input name="phone" [(ngModel)]="inquiry.phone" autocomplete="tel">
+        </label>
+        <label>
+          Messaggio
+          <textarea name="message" [(ngModel)]="inquiry.message" required rows="5"></textarea>
+        </label>
+
+        <button type="submit" [disabled]="contactForm.invalid || formStatus === 'sending'">
+          {{ formStatus === 'sending' ? 'Invio...' : 'Invia richiesta' }}
+        </button>
+
+        <p class="form-state" *ngIf="formStatus === 'sent'">Richiesta inviata.</p>
+        <p class="form-state error" *ngIf="formStatus === 'error'">Impossibile inviare la richiesta.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <span class="brand-mark">AA</span>
+          <span>{{ home.settings.atelierName }}</span>
+        </a>
+        <p>{{ home.settings.tagline }}</p>
+      </div>
+
+      <div class="footer-cta">
+        <span>Consulenze su appuntamento</span>
+        <a [href]="home.settings.bookingUrl || '#contact'">Prenota una visita</a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <section>
+        <h3>Atelier</h3>
+        <p>{{ home.settings.address }}</p>
+        <a [href]="'mailto:' + home.settings.email">{{ home.settings.email }}</a>
+        <a [href]="'tel:' + home.settings.phone">{{ home.settings.phone }}</a>
+      </section>
+
+      <section>
+        <h3>Servizi</h3>
+        <a href="#services">Su misura</a>
+        <a href="#services">Modifiche di precisione</a>
+        <a href="#services">Restauro capi speciali</a>
+      </section>
+
+      <section>
+        <h3>Percorso</h3>
+        <a href="#metodo">Metodo</a>
+        <a href="#gallery">Galleria</a>
+        <a href="#contact">Contatti</a>
+      </section>
+
+      <section>
+        <h3>Social</h3>
+        <a [href]="home.settings.instagramUrl" target="_blank" rel="noreferrer">Instagram</a>
+      </section>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {{ home.settings.atelierName }}</span>
+      <span>Sartoria privata · capi su misura · modifiche · restauro</span>
+    </div>
+  </footer>
+</div>

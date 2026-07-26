@@ -1,0 +1,61 @@
+<div class="viewer-backdrop" [class.admin-mode]="adminMode" role="dialog" aria-modal="true" [attr.aria-label]="section.group.title">
+  <button type="button" class="viewer-close" (click)="close()" aria-label="Chiudi galleria">
+    Chiudi
+  </button>
+
+  <section class="viewer-shell">
+    <div class="viewer-hero" *ngIf="activeImage as image; else emptyGallery">
+      <img [src]="image.imageUrl" [alt]="image.altText">
+      <div class="viewer-hero-copy" *ngIf="!adminMode">
+        <span>{{ imageIndex + 1 }} / {{ section.images.length }}</span>
+        <h3>{{ section.group.title }}</h3>
+        <p>{{ section.group.description }}</p>
+      </div>
+
+      <div class="viewer-controls" *ngIf="section.images.length > 1" aria-label="Controlli immagini">
+        <button type="button" (click)="previousImage()" aria-label="Immagine precedente">Indietro</button>
+        <button type="button" (click)="nextImage()" aria-label="Immagine successiva">Avanti</button>
+      </div>
+    </div>
+
+    <aside class="viewer-panel">
+      <ng-container *ngIf="!adminMode">
+        <p class="viewer-eyebrow">Archivio sezione</p>
+        <h4>{{ activeImage?.title ?? 'Gruppo pronto' }}</h4>
+        <p>{{ activeImage?.altText ?? 'Aggiungi immagini dal pannello admin per riempire questa sezione.' }}</p>
+      </ng-container>
+
+      <div class="viewer-admin-actions" *ngIf="adminMode">
+        <button type="button" (click)="deleteActiveImage()" [disabled]="!activeImage">Elimina immagine</button>
+        <button type="button" class="danger" (click)="deleteGroup()">Elimina gruppo</button>
+      </div>
+
+      <div class="viewer-thumbs" *ngIf="hasImages || adminMode" aria-label="Immagini della sezione">
+        <button
+          *ngFor="let image of section.images; let thumbIndex = index"
+          type="button"
+          [class.active]="thumbIndex === imageIndex"
+          (click)="selectImage(thumbIndex)"
+          [attr.aria-label]="'Mostra ' + image.title">
+          <img [src]="image.imageUrl" [alt]="image.altText">
+        </button>
+
+        <label class="viewer-add-image" *ngIf="adminMode" aria-label="Aggiungi immagine dal telefono">
+          <span>+</span>
+          <small>Scegli file dal telefono</small>
+          <input type="file" accept="image/*" (change)="selectImageFile($event)">
+        </label>
+      </div>
+    </aside>
+  </section>
+</div>
+
+<ng-template #emptyGallery>
+  <div class="viewer-hero empty-viewer">
+    <div class="viewer-hero-copy" *ngIf="!adminMode">
+      <span>0 / 0</span>
+      <h3>{{ section.group.title }}</h3>
+      <p>{{ section.group.description }}</p>
+    </div>
+  </div>
+</ng-template>
